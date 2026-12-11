@@ -21,8 +21,16 @@ port, accessible from the outside.  Keep the docker attached to the terminal
 `-t` to see all the messages it outputs to the console.
 
 ```console
-docker run --privileged --pull=always --name my-tl-demo --publish 9922:22 -t oposs/tl-ubuntu
+docker run --privileged --pull=always \
+  --sysctl net.ipv4.ip_unprivileged_port_start=1024 \
+  --name my-tl-demo --publish 9922:22 -t oposs/tl-ubuntu
 ```
+
+Keep the `--sysctl` option. Docker lets every process in a container bind
+ports below 1024, and the ThinLinc agent trusts a local connection from such
+a port as coming from the ThinLinc master. Without the option any user in
+the container could start a session as root. The image refuses to start the
+ThinLinc agent when the limit is not in force.
 
 **Pro Tip** If you feel uneasy about giving the ThinLinc docker image full
 system access using the `--privileged` option you can also use the following
@@ -33,6 +41,7 @@ docker run -v /sys/fs/cgroup/:/sys/fs/cgroup:ro \
   --tmpfs /run --tmpfs /run/lock \
   --pull=always \
   --cap-add SYS_PTRACE --cap-add SYS_ADMIN \
+  --sysctl net.ipv4.ip_unprivileged_port_start=1024 \
   --name my-tl-demo --publish 9922:22 -t \
   oposs/tl-ubuntu
 ```

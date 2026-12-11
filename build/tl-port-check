@@ -1,0 +1,11 @@
+#!/bin/sh
+# Run before the ThinLinc agent starts. Refuse to start it while
+# unprivileged processes may bind ports below 1024 (issue #10).
+sysctl -q -w net.ipv4.ip_unprivileged_port_start=1024 2>/dev/null
+start=$(cat /proc/sys/net/ipv4/ip_unprivileged_port_start)
+if [ "$start" -lt 1024 ]; then
+    echo "net.ipv4.ip_unprivileged_port_start is $start, so any local user" \
+         "could pose as the ThinLinc master. Start the container with" \
+         "--sysctl net.ipv4.ip_unprivileged_port_start=1024." >&2
+    exit 1
+fi

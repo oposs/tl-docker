@@ -42,6 +42,12 @@ locale-gen
 # make sure we get fresh ssh keys on first boot
 /bin/rm -f -v /etc/ssh/ssh_host_*_key*
 cp *.service /etc/systemd/system
+
+# keep unprivileged users off ports below 1024 (issue #10)
+cp 90-thinlinc-privileged-ports.conf /etc/sysctl.d/
+install -m 755 tl-port-check /usr/local/sbin/tl-port-check
+mkdir -p /etc/systemd/system/vsmagent.service.d
+cp vsmagent-port-check.conf /etc/systemd/system/vsmagent.service.d/port-check.conf
 systemctl enable regenerate_ssh_host_keys
 # Remove the divert that disables services
 rm -f /sbin/initctl
